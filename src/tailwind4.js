@@ -16,7 +16,7 @@ import tailwindImport from "./atrule/tailwind-import.js";
 import tailwindNestedDeclarations from "./atrule/tailwind-nested-declarations.js";
 import tailwindPlugin from "./atrule/tailwind-plugin.js";
 import theme from "./scope/theme.js";
-import { themeTypes } from "./types/theme-types.js";
+import { matchDotPrefixedNumber, themeTypes } from "./types/theme-types.js";
 import { tokenTypes } from "./token-types.js";
 
 //-----------------------------------------------------------------------------
@@ -138,6 +138,7 @@ export const tailwind4 = prev => {
 			"tw-important-utility-with-opacity":
 				"<tw-utility-with-opacity> | [ '!' <tw-utility-with-opacity> ] | [ <tw-utility-with-opacity> '!' ]",
 			...themeTypes,
+			"tw-theme-number": /** @type {any} */ (matchDotPrefixedNumber),
 		},
 		node: {
 			...prev.node,

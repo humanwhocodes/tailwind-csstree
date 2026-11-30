@@ -464,6 +464,19 @@ export function createThemeFunctionTests({
 						);
 					});
 				});
+
+				[
+					["theme(spacing+4)", "tw-theme-spacing"],
+					["theme(colors.red+500)", "tw-theme-color"],
+				].forEach(([value, type]) => {
+					it(`should reject ${value}`, () => {
+						const tree = parse(value, { context: "value" });
+						assert.notStrictEqual(
+							lexer.matchType(type, tree).error,
+							null,
+						);
+					});
+				});
 			});
 
 			describe("Property Validation", () => {
