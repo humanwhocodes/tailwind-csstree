@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.3](https://github.com/humanwhocodes/tailwind-csstree/compare/tailwind-csstree-v0.4.2...tailwind-csstree-v0.4.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* Parse non-letter variants in [@apply](https://github.com/apply) directives ([#82](https://github.com/humanwhocodes/tailwind-csstree/issues/82)) ([2249627](https://github.com/humanwhocodes/tailwind-csstree/commit/2249627f3a52b05efeb13b9d341792f88040b54d))
+* preserve theme paths and apply importance ([#87](https://github.com/humanwhocodes/tailwind-csstree/issues/87)) ([06e69e3](https://github.com/humanwhocodes/tailwind-csstree/commit/06e69e38ad6bca52df8b280e82ffc1eb0d50689e))
+
 ## [0.4.2](https://github.com/humanwhocodes/tailwind-csstree/compare/tailwind-csstree-v0.4.1...tailwind-csstree-v0.4.2) (2026-10-01)
 
 
