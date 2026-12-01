@@ -137,15 +137,17 @@ export const tailwind4 = prev => {
 			"tw-any-color": "<tw-alpha> | <tw-theme-color>",
 			"tw-apply-ident":
 				"<tw-important-ident> | <tw-important-utility-with-variant> | <tw-important-utility-with-opacity>",
-			"tw-important-ident": "<ident> | [ '!' <ident> ] | [ <ident> '!' ]",
+			"tw-utility-name": "<ident> <tw-theme-number>?",
+			"tw-important-ident":
+				"<tw-utility-name> | [ '!' <tw-utility-name> ] | [ <tw-utility-name> '!' ]",
 			"tw-utility-with-variant":
-				"[ <tw-variant> ':' ]+ <ident> [ '/' [ <number> | <ident> ] ]?",
+				"[ <tw-variant> ':' ]+ <tw-utility-name> [ '/' [ <number> | <ident> ] ]?",
 			"tw-variant":
 				"<ident> | <dimension> | '*' [ '*' ]? | '[' <any-value> ']'",
 			"tw-important-utility-with-variant":
 				"<tw-utility-with-variant> | [ '!' <tw-utility-with-variant> ] | [ <tw-utility-with-variant> '!' ]",
 			"tw-utility-with-opacity":
-				"[ <ident> '/' <number> ] | [ <ident> '/' <ident> ]",
+				"[ <tw-utility-name> '/' <number> ] | [ <tw-utility-name> '/' <ident> ]",
 			"tw-important-utility-with-opacity":
 				"<tw-utility-with-opacity> | [ '!' <tw-utility-with-opacity> ] | [ <tw-utility-with-opacity> '!' ]",
 			...themeTypes,

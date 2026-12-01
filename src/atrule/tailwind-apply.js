@@ -123,6 +123,8 @@ const tailwindApply = {
 					this.tokenType !== tokenTypes.Ident ||
 					this.lookupType(1) === tokenTypes.Colon ||
 					this.lookupType(1) === tokenTypes.LeftSquareBracket ||
+					(this.lookupType(1) === tokenTypes.Number &&
+						this.source[this.tokenEnd] === ".") ||
 					this.isDelim(SOLIDUS, 1)
 				) {
 					// This is a variant like hover: or an arbitrary utility like grid-cols-[...] or max-w-(...) - use TailwindUtilityClass
