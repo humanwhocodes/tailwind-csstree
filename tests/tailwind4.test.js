@@ -1293,6 +1293,45 @@ describe("Tailwind 4", function () {
 	});
 
 	describe("@apply", () => {
+		it("should parse decimal utilities with variants and important modifiers", () => {
+			const { generate } = fork(tailwind4);
+			for (const utility of [
+				"px-3.5",
+				"py-2.5",
+				"bottom-7.5",
+				"hover:px-3.5",
+				"px-3.5!",
+				"!px-3.5",
+				"hover:px-3.5!",
+				"px-3.5/50",
+				"hover:px-3.5/50",
+			]) {
+				const errors = [];
+				const result = parse(`a { @apply ${utility}; }`, {
+					onParseError(error) {
+						errors.push(error.message);
+					},
+				});
+				const atrule =
+					toPlainObject(result).children[0].block.children[0];
+				assert.deepStrictEqual(errors, [], utility);
+				assert.equal(atrule.prelude.children.length, 1);
+				assert.equal(
+					atrule.prelude.children[0].type,
+					"TailwindUtilityClass",
+				);
+				assert.equal(
+					atrule.prelude.children[0].name.name,
+					utility.replace(/^hover:/, ""),
+				);
+				assert.equal(
+					lexer.matchAtrulePrelude("apply", utility).error,
+					null,
+				);
+				assert.equal(generate(result), `a{@apply ${utility};}`);
+			}
+		});
+
 		it("should parse variants that do not start with a letter", () => {
 			const { generate } = fork(tailwind4);
 			for (const variant of [

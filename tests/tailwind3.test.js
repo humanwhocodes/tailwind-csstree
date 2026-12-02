@@ -130,6 +130,36 @@ describe("Tailwind 3", function () {
 	});
 
 	describe("@apply", () => {
+		it("should parse decimal utilities with variants and important modifiers", () => {
+			const { generate } = fork(tailwind3);
+			for (const utility of [
+				"px-3.5",
+				"hover:px-3.5",
+				"px-3.5!",
+				"px-3.5/50",
+			]) {
+				const errors = [];
+				const result = parse(`a { @apply ${utility}; }`, {
+					onParseError(error) {
+						errors.push(error.message);
+					},
+				});
+				const atrule =
+					toPlainObject(result).children[0].block.children[0];
+				assert.deepStrictEqual(errors, [], utility);
+				assert.equal(atrule.prelude.children.length, 1);
+				assert.equal(
+					atrule.prelude.children[0].name.name,
+					utility.replace(/^hover:/, ""),
+				);
+				assert.equal(
+					lexer.matchAtrulePrelude("apply", utility).error,
+					null,
+				);
+				assert.equal(generate(result), `a{@apply ${utility};}`);
+			}
+		});
+
 		it("should parse @apply with multiple identifiers", () => {
 			const tree = toPlainObject(
 				parse("a { @apply text-center bg-blue-500; }"),
