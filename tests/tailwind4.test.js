@@ -1055,6 +1055,38 @@ describe("Tailwind 4", function () {
 			});
 		});
 
+		describe("Validation", () => {
+			[
+				"@utility font-mono {}",
+				"@utility name-* {}",
+				"@utility tab-* {}",
+			].forEach(css => {
+				it(`should allow ${css}`, () => {
+					const tree = parse(css);
+					const { error } = lexer.matchAtrulePrelude(
+						"utility",
+						tree.children.first.prelude,
+					);
+					assert.equal(error, null);
+				});
+			});
+
+			[
+				"@utility * {}",
+				"@utility tab-** {}",
+				"@utility tab-* extra {}",
+			].forEach(css => {
+				it(`should reject ${css}`, () => {
+					const tree = parse(css);
+					const { error } = lexer.matchAtrulePrelude(
+						"utility",
+						tree.children.first.prelude,
+					);
+					assert.notEqual(error, null);
+				});
+			});
+		});
+
 		it("should parse declarations before a nested rule as declarations, not as part of the selector", () => {
 			const tree = toPlainObject(
 				parse("@utility sf { color: red; & span { color: blue; } }"),
