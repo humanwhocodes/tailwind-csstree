@@ -98,7 +98,7 @@ export const tailwind4 = prev => {
 				prelude: "not? [ <string> | inline(<string>) ]",
 			},
 			utility: {
-				prelude: "<ident>",
+				prelude: "<ident> '*'?",
 				descriptors: declarationDescriptors,
 			},
 			variant: {
