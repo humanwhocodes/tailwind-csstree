@@ -12,6 +12,7 @@ import * as TailwindUtilityClass from "./node/tailwind-class.js";
 import tailwindApply from "./atrule/tailwind-apply.js";
 import theme from "./scope/theme.js";
 import { matchDotPrefixedNumber, themeTypes } from "./types/theme-types.js";
+import { matchUtilityName } from "./types/tailwind-utility-name.js";
 
 //-----------------------------------------------------------------------------
 // Type Definitions
@@ -155,7 +156,7 @@ export const tailwind3 = prev => {
 			color: `${prev.types.color} | <tw-theme-color>`,
 			"tw-apply-ident":
 				"<tw-important-ident> | <tw-important-utility-with-variant> | <tw-important-utility-with-opacity>",
-			"tw-utility-name": "<ident> <tw-theme-number>?",
+			"tw-utility-name": /** @type {any} */ (matchUtilityName),
 			"tw-important-ident":
 				"<tw-utility-name> | [ '!' <tw-utility-name> ] | [ <tw-utility-name> '!' ]",
 			"tw-utility-with-variant":

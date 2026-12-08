@@ -63,6 +63,7 @@ export const structure = {
  */
 function parseClassName(parser) {
 	if (parser.tokenType !== tokenTypes.Function) {
+		const start = parser.tokenStart;
 		const end = parser.tokenEnd;
 		const identifier = parser.Identifier();
 
@@ -75,6 +76,7 @@ function parseClassName(parser) {
 				parser.tokenStart,
 				parser.tokenEnd,
 			);
+			identifier.loc = parser.getLocation(start, parser.tokenEnd);
 			parser.next();
 		}
 

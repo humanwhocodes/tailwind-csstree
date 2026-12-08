@@ -1391,6 +1391,13 @@ describe("Tailwind 4", function () {
 						errors.push(error.message);
 					},
 				});
+				assert.equal(
+					lexer.matchAtrulePrelude(
+						"apply",
+						result.children.first.block.children.first.prelude,
+					).error,
+					null,
+				);
 				const atrule =
 					toPlainObject(result).children[0].block.children[0];
 				assert.deepStrictEqual(errors, [], utility);
@@ -1409,6 +1416,48 @@ describe("Tailwind 4", function () {
 				);
 				assert.equal(generate(result), `a{@apply ${utility};}`);
 			}
+		});
+
+		it("should include decimal suffixes in identifier locations", () => {
+			for (const utility of ["px-3.5", "hover:px-3.5"]) {
+				const css = `a {\n  @apply ${utility};\n}`;
+				const tree = parse(css, { positions: true });
+				const identifier =
+					tree.children.first.block.children.first.prelude.children
+						.first.name;
+				assert.equal(
+					css.slice(
+						identifier.loc.start.offset,
+						identifier.loc.end.offset,
+					),
+					"px-3.5",
+				);
+				assert.equal(identifier.loc.end.line, 2);
+				assert.equal(
+					identifier.loc.end.column - identifier.loc.start.column,
+					6,
+				);
+			}
+		});
+
+		it("should reject separated decimal suffixes in @apply validation", () => {
+			for (const value of [
+				"px-3 .5",
+				"px-3\t.5",
+				"hover:px-3\n.5",
+				"px-3/**/.5",
+				"px-3 .5/50",
+			]) {
+				assert.notEqual(
+					lexer.matchAtrulePrelude("apply", value).error,
+					null,
+					value,
+				);
+			}
+			assert.equal(
+				lexer.matchAtrulePrelude("apply", "px-3 py-2").error,
+				null,
+			);
 		});
 
 		it("should parse variants that do not start with a letter", () => {
