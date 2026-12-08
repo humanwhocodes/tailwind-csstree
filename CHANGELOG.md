@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.4](https://github.com/humanwhocodes/tailwind-csstree/compare/tailwind-csstree-v0.4.3...tailwind-csstree-v0.4.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **apply:** parse decimal utility classes ([#90](https://github.com/humanwhocodes/tailwind-csstree/issues/90)) ([890881c](https://github.com/humanwhocodes/tailwind-csstree/commit/890881c40b474b58a5db3f6c85f5b24cbe7ed5b7))
+* **tailwind4:** accept functional utility preludes ([#92](https://github.com/humanwhocodes/tailwind-csstree/issues/92)) ([3da9d24](https://github.com/humanwhocodes/tailwind-csstree/commit/3da9d244af8e23c8deda9f92b6f0548133dc0d09))
+* **tailwind4:** parse keyframes within theme blocks ([#94](https://github.com/humanwhocodes/tailwind-csstree/issues/94)) ([5ec3e69](https://github.com/humanwhocodes/tailwind-csstree/commit/5ec3e6970d769e49286ed31ea3367b0f358c61d8))
+
 ## [0.4.3](https://github.com/humanwhocodes/tailwind-csstree/compare/tailwind-csstree-v0.4.2...tailwind-csstree-v0.4.3) (2026-11-30)
 
 
