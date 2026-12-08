@@ -1372,6 +1372,94 @@ describe("Tailwind 4", function () {
 	});
 
 	describe("@apply", () => {
+		it("should parse decimal utilities with variants and important modifiers", () => {
+			const { generate } = fork(tailwind4);
+			for (const utility of [
+				"px-3.5",
+				"py-2.5",
+				"bottom-7.5",
+				"hover:px-3.5",
+				"px-3.5!",
+				"!px-3.5",
+				"hover:px-3.5!",
+				"px-3.5/50",
+				"hover:px-3.5/50",
+			]) {
+				const errors = [];
+				const result = parse(`a { @apply ${utility}; }`, {
+					onParseError(error) {
+						errors.push(error.message);
+					},
+				});
+				assert.equal(
+					lexer.matchAtrulePrelude(
+						"apply",
+						result.children.first.block.children.first.prelude,
+					).error,
+					null,
+				);
+				const atrule =
+					toPlainObject(result).children[0].block.children[0];
+				assert.deepStrictEqual(errors, [], utility);
+				assert.equal(atrule.prelude.children.length, 1);
+				assert.equal(
+					atrule.prelude.children[0].type,
+					"TailwindUtilityClass",
+				);
+				assert.equal(
+					atrule.prelude.children[0].name.name,
+					utility.replace(/^hover:/, ""),
+				);
+				assert.equal(
+					lexer.matchAtrulePrelude("apply", utility).error,
+					null,
+				);
+				assert.equal(generate(result), `a{@apply ${utility};}`);
+			}
+		});
+
+		it("should include decimal suffixes in identifier locations", () => {
+			for (const utility of ["px-3.5", "hover:px-3.5"]) {
+				const css = `a {\n  @apply ${utility};\n}`;
+				const tree = parse(css, { positions: true });
+				const identifier =
+					tree.children.first.block.children.first.prelude.children
+						.first.name;
+				assert.equal(
+					css.slice(
+						identifier.loc.start.offset,
+						identifier.loc.end.offset,
+					),
+					"px-3.5",
+				);
+				assert.equal(identifier.loc.end.line, 2);
+				assert.equal(
+					identifier.loc.end.column - identifier.loc.start.column,
+					6,
+				);
+			}
+		});
+
+		it("should reject separated decimal suffixes in @apply validation", () => {
+			for (const value of [
+				"px-3 .5",
+				"px-3\t.5",
+				"hover:px-3\n.5",
+				"px-3/**/.5",
+				"px-3 .5/50",
+			]) {
+				assert.notEqual(
+					lexer.matchAtrulePrelude("apply", value).error,
+					null,
+					value,
+				);
+			}
+			assert.equal(
+				lexer.matchAtrulePrelude("apply", "px-3 py-2").error,
+				null,
+			);
+		});
+
 		it("should parse variants that do not start with a letter", () => {
 			const { generate } = fork(tailwind4);
 			for (const variant of [

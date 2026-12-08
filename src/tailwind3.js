@@ -12,6 +12,7 @@ import * as TailwindUtilityClass from "./node/tailwind-class.js";
 import tailwindApply from "./atrule/tailwind-apply.js";
 import theme from "./scope/theme.js";
 import { matchDotPrefixedNumber, themeTypes } from "./types/theme-types.js";
+import { matchUtilityName } from "./types/tailwind-utility-name.js";
 
 //-----------------------------------------------------------------------------
 // Type Definitions
@@ -155,15 +156,17 @@ export const tailwind3 = prev => {
 			color: `${prev.types.color} | <tw-theme-color>`,
 			"tw-apply-ident":
 				"<tw-important-ident> | <tw-important-utility-with-variant> | <tw-important-utility-with-opacity>",
-			"tw-important-ident": "<ident> | [ '!' <ident> ] | [ <ident> '!' ]",
+			"tw-utility-name": /** @type {any} */ (matchUtilityName),
+			"tw-important-ident":
+				"<tw-utility-name> | [ '!' <tw-utility-name> ] | [ <tw-utility-name> '!' ]",
 			"tw-utility-with-variant":
-				"[ <tw-variant> ':' ]+ <ident> [ '/' [ <number> | <ident> ] ]?",
+				"[ <tw-variant> ':' ]+ <tw-utility-name> [ '/' [ <number> | <ident> ] ]?",
 			"tw-variant":
 				"<ident> | <dimension> | '*' [ '*' ]? | '[' <any-value> ']'",
 			"tw-important-utility-with-variant":
 				"<tw-utility-with-variant> | [ '!' <tw-utility-with-variant> ] | [ <tw-utility-with-variant> '!' ]",
 			"tw-utility-with-opacity":
-				"[ <ident> '/' <number> ] | [ <ident> '/' <ident> ]",
+				"[ <tw-utility-name> '/' <number> ] | [ <tw-utility-name> '/' <ident> ]",
 			"tw-important-utility-with-opacity":
 				"<tw-utility-with-opacity> | [ '!' <tw-utility-with-opacity> ] | [ <tw-utility-with-opacity> '!' ]",
 			...themeTypes,
