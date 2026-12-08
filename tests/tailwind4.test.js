@@ -797,25 +797,72 @@ describe("Tailwind 4", function () {
 		});
 
 		it("should parse @keyframes inside @theme", () => {
+			const errors = [];
 			const tree = toPlainObject(
-				parse(`
+				parse(
+					`
 					@theme {
 						--animate-fade: fade 1s;
 
 						@keyframes fade {
-							to {
+							from {
 								opacity: 0;
 							}
+							50% {
+								opacity: 0.5;
+							}
+							to {
+								opacity: 1;
+							}
 						}
+						--color-*: initial;
 					}
-				`),
+				`,
+					{
+						onParseError(error) {
+							errors.push(error.message);
+						},
+					},
+				),
 			);
 			const children = tree.children[0].block.children;
 
+			assert.deepStrictEqual(errors, []);
 			assert.equal(children[0].type, "Declaration");
 			assert.equal(children[0].property, "--animate-fade");
 			assert.equal(children[1].type, "Atrule");
 			assert.equal(children[1].name, "keyframes");
+			assert.deepStrictEqual(
+				children[1].block.children.map(rule => rule.type),
+				["Rule", "Rule", "Rule"],
+			);
+			assert.deepStrictEqual(
+				children[1].block.children.map(
+					rule => rule.block.children[0].property,
+				),
+				["opacity", "opacity", "opacity"],
+			);
+			assert.equal(children[2].type, "Declaration");
+			assert.equal(children[2].property, "--color-*");
+		});
+
+		it("should preserve keyframe steps in different contexts", () => {
+			const { generate } = fork(tailwind4);
+			[
+				"@theme{@keyframes fade{from{opacity:0}50%{opacity:.5}to{opacity:1}}--color-*: initial}",
+				"@keyframes fade{from{opacity:0}50%{opacity:.5}to{opacity:1}}",
+				"a{@keyframes fade{from{opacity:0}50%{opacity:.5}to{opacity:1}}}",
+			].forEach(css => {
+				const errors = [];
+				const tree = parse(css, {
+					onParseError(error) {
+						errors.push(error.message);
+					},
+				});
+
+				assert.deepStrictEqual(errors, []);
+				assert.equal(generate(tree), css);
+			});
 		});
 	});
 

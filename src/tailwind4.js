@@ -67,6 +67,15 @@ export const tailwind4 = prev => {
 			apply: tailwindApply,
 			"custom-variant": tailwindCustomVariant,
 			import: tailwindImport,
+			keyframes: {
+				...prev.atrule?.keyframes,
+				parse: {
+					...prev.atrule?.keyframes?.parse,
+					block() {
+						return this.Block(false);
+					},
+				},
+			},
 			plugin: tailwindPlugin,
 			theme: {
 				parse: {
