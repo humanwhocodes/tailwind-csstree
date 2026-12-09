@@ -127,7 +127,29 @@ export function parse() {
 			this.tokenType !== tokenTypes.LeftSquareBracket &&
 			!this.isDelim(ASTERISK)
 		) {
-			return parseClassName(this);
+			const className = parseClassName(this);
+			if (this.tokenType === tokenTypes.LeftSquareBracket) {
+				const bracketStart = this.tokenStart;
+				let depth = 0;
+
+				do {
+					if (this.tokenType === tokenTypes.LeftSquareBracket) {
+						depth++;
+					} else if (
+						this.tokenType === tokenTypes.RightSquareBracket
+					) {
+						depth--;
+					}
+
+					this.next();
+				} while (depth > 0 && this.tokenType !== tokenTypes.EOF);
+
+				className.name += this.source.slice(
+					bracketStart,
+					this.tokenStart,
+				);
+			}
+			return className;
 		}
 
 		const variantStart = this.tokenStart;
@@ -176,28 +198,6 @@ export function parse() {
 			variant = className;
 		}
 		className = parseClassOrVariant();
-	}
-
-	if (this.tokenType === tokenTypes.LeftSquareBracket) {
-		const bracketStart = this.tokenStart;
-		let depth = 0;
-
-		do {
-			if (this.tokenType === tokenTypes.LeftSquareBracket) {
-				depth++;
-			} else if (this.tokenType === tokenTypes.RightSquareBracket) {
-				depth--;
-			}
-
-			this.next();
-		} while (depth > 0 && this.tokenType !== tokenTypes.EOF);
-
-		className = {
-			...className,
-			name:
-				className.name +
-				this.source.slice(bracketStart, this.tokenStart),
-		};
 	}
 
 	// Handle slash notation for opacity (e.g., bg-red-500/50 or hover:bg-red-500/50)
