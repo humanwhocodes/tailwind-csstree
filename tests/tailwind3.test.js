@@ -130,6 +130,36 @@ describe("Tailwind 3", function () {
 	});
 
 	describe("@apply", () => {
+		it("should parse bracketed variants before arbitrary utilities", () => {
+			const { generate } = fork(tailwind3);
+			for (const variant of ["data-[x=false]", "hover:data-[x]"]) {
+				const errors = [];
+				const result = parse(
+					`a { @apply ${variant}:grid-rows-[0fr]; }`,
+					{
+						onParseError(error) {
+							errors.push(error.message);
+						},
+					},
+				);
+				assert.deepStrictEqual(errors, []);
+				const prelude =
+					result.children.first.block.children.first.prelude;
+				const utility = prelude.children.first;
+				assert.equal(utility.type, "TailwindUtilityClass");
+				assert.equal(utility.variant.name, variant);
+				assert.equal(utility.name.name, "grid-rows-[0fr]");
+				assert.equal(
+					lexer.matchAtrulePrelude("apply", prelude).error,
+					null,
+				);
+				assert.equal(
+					generate(result),
+					`a{@apply ${variant}:grid-rows-[0fr];}`,
+				);
+			}
+		});
+
 		it("should parse decimal utilities with variants and important modifiers", () => {
 			const { generate } = fork(tailwind3);
 			for (const utility of [
